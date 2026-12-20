@@ -1,0 +1,47 @@
+name: Build and publish kiosk
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Build Debian live image
+        run: |
+          docker run --rm --privileged -v "$PWD:/src" -w /src debian:13             sh -ec 'apt-get update; apt-get install -y --no-install-recommends live-build debootstrap xorriso ca-certificates; bash build.sh /work; mkdir -p /src/output; cp /work/publish/vmlinuz /work/publish/initrd.img /work/publish/filesystem.squashfs /src/output/' 
+        shell: bash
+      - name: Preserve image files
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: boot-files
+          path: output/
+          if-no-files-found: error
+          compression-level: 0
+  publish:
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: boot-files
+          path: output
+      - name: Upload to a versioned release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="boot-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          base="https://github.com/${GITHUB_REPOSITORY}/releases/download/${tag}"
+          bash render-internet.sh "$base" > output/kiosk.ipxe
+          for file in output/*; do test "$(stat -c %s "$file")" -lt 2147483648; done
+          gh release create "$tag" output/* --target "$GITHUB_SHA"             --title "HL2 kiosk $tag" --notes "Debian live kiosk. End-to-end boot testing required."
+          curl -fsSL --retry 5 --retry-all-errors "$base/kiosk.ipxe" -o /tmp/public-kiosk.ipxe
+          cmp /tmp/public-kiosk.ipxe output/kiosk.ipxe
+          echo "At the iPXE prompt: chain $base/kiosk.ipxe" >> "$GITHUB_STEP_SUMMARY"
