@@ -1,0 +1,8 @@
+#!ipxe
+echo Starting the Half-Life 2 kiosk
+kernel vmlinuz initrd=initrd.img boot=live ip=dhcp fetch=${cwduri}/filesystem.squashfs quiet noeject || goto failed
+initrd initrd.img || goto failed
+boot || goto failed
+:failed
+echo Kiosk boot failed. Check the HTTP server and the three image files.
+exit 1

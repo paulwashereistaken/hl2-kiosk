@@ -1,0 +1,9 @@
+#!/bin/sh
+set -eu
+case "${1:-}" in prereqs) exit 0 ;; esac
+. /usr/share/initramfs-tools/hook-functions
+# Include GNU Wget and the CA bundle so live-boot can validate HTTPS.
+rm -f "${DESTDIR}/usr/bin/wget" "${DESTDIR}/bin/wget"
+copy_exec /usr/bin/wget /usr/bin/wget
+mkdir -p "${DESTDIR}/etc/ssl/certs"
+cp /etc/ssl/certs/ca-certificates.crt "${DESTDIR}/etc/ssl/certs/"

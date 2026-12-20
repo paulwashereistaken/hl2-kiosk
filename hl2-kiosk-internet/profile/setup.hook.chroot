@@ -1,0 +1,10 @@
+#!/bin/sh
+set -eu
+id kiosk >/dev/null 2>&1 || useradd --create-home --shell /bin/sh kiosk
+passwd -l kiosk
+systemctl enable greetd.service systemd-networkd.service systemd-resolved.service
+systemctl mask getty@.service serial-getty@.service debug-shell.service ctrl-alt-del.target
+ln -sf /run/systemd/resolve/stub-resolv.conf /etc/resolv.conf
+# The image customization is added after package installation.
+# Rebuild the initramfs so the HTTPS downloader and its trust store are included.
+update-initramfs -u -k all
