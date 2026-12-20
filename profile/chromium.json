@@ -1,0 +1,10 @@
+{
+  "DeveloperToolsAvailability": 2,
+  "DownloadRestrictions": 3,
+  "BrowserGuestModeEnabled": false,
+  "PasswordManagerEnabled": false,
+  "BrowserSignin": 0,
+  "TranslateEnabled": false,
+  "URLBlocklist": ["*"],
+  "URLAllowlist": ["lucasigel.com"]
+}

@@ -1,0 +1,21 @@
+INTERNET BOOT | half-life 2 kiosk
+
+Use a dedicated public GitHub repository. Keep the .github directory when
+copying this kit. With these files on the default branch, run Actions >
+Build and publish kiosk > Run workflow. The workflow builds on an amd64
+runner and uploads to a versioned public release when the build succeeds.
+Its job summary prints the exact iPXE command after verifying the public
+script matches the generated one. No personal access token is required.
+
+This does not create a repository or a public release on its own. The workflow
+and the image have not been run end to end. Boot test a VM and then target
+hardware before relying on it. If GitHub is not your preferred host, build as
+in README.txt, replace publish/kiosk.ipxe with the output of render-internet.sh
+using your HTTPS asset directory, and upload all four files to that directory.
+
+Use a recent iPXE binary with HTTPS and a trusted certificate chain. Connect
+the kiosk to DHCP-capable Ethernet. Do not feed the internet boot client the
+LAN-only HTTP example in README.txt.
+
+Only the operating system and launcher are in the release; the browser loads
+the game page at runtime. Anyone with the release URL can fetch the image.

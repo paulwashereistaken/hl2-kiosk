@@ -1,0 +1,10 @@
+#!/bin/sh
+set -eu
+# No Cage -s: virtual-terminal switching remains disabled.
+# Keep Chromium's sandbox enabled. The fresh browser profile lives in RAM.
+sleep 1
+p="$XDG_RUNTIME_DIR/hl2-chromium"
+mkdir -p "$p"
+exec dbus-run-session -- cage -- chromium --ozone-platform=wayland \
+    --kiosk --no-first-run --no-default-browser-check --disable-session-crashed-bubble \
+    --user-data-dir="$p" https://lucasigel.com/hl2
